@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="6dp"> <TextView
+    android:id="@+id/tvDayOfWeek"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:textSize="10sp"
+    android:textAllCaps="true"
+    android:textColor="#9E9E9E"
+    android:text="ПН" />
+
+    <FrameLayout
+        android:id="@+id/dateContainer"
+        android:layout_width="45dp"  android:layout_height="45dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_date_card"> <TextView
+        android:id="@+id/tvDayNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="24"
+        android:textSize="16sp"
+        android:textColor="#212121"
+        android:textStyle="bold"
+        android:elevation="2dp"
+        android:layout_margin="2dp" />
+    </FrameLayout>
+</LinearLayout>

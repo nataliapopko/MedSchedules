@@ -1,0 +1,14 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_main"
+        android:icon="@drawable/calendar_main"
+        android:title="Головний екран" />
+    <item
+        android:id="@+id/nav_courses"
+        android:icon="@drawable/tablets"
+        android:title="Курси ліків" />
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@drawable/settings"
+        android:title="Налаштування" />
+</menu>
