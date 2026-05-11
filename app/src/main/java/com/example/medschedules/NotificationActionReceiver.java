@@ -29,10 +29,22 @@ public class NotificationActionReceiver extends BroadcastReceiver {
 
                 // Закриваємо сповіщення
                 NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-                // ID сповіщення має бути таким самим, як в AlarmReceiver
-                int notificationId = (int) (medId + scheduledTime.hashCode());
-                manager.cancel(notificationId);
+                if (manager != null) {
+                    // ВАЖЛИВО: Використовуємо той самий алгоритм, що і в AlarmReceiver
+                    int notificationId = (int) (medId * 10000 + parseTimeToMinutes(scheduledTime));
+                    manager.cancel(notificationId);
+                }
             });
+        }
+    }
+    private int parseTimeToMinutes(String time) {
+        try {
+            String[] parts = time.split(":");
+            int hours = Integer.parseInt(parts[0]);
+            int minutes = Integer.parseInt(parts[1]);
+            return hours * 60 + minutes;
+        } catch (Exception e) {
+            return 0;
         }
     }
 }

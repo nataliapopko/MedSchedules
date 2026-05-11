@@ -1,5 +1,6 @@
 package com.example.medschedules.data.entities;
 
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -20,4 +21,6 @@ public class Meds {
     public long start_date;
     public Long end_date; // Може бути null (постійно)
     public String description;
+    @ColumnInfo(name = "is_active", defaultValue = "1")
+    public int isActive = 1;
 }

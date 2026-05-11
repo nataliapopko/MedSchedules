@@ -23,15 +23,14 @@ public interface IntakeDao {
     @Insert
     void insertIntakeHistory(List<IntakeHistory> intakes);
 
-    @Query("SELECT IntakeHistory.*, Meds.name, Meds.unit, MedSchedules.dosage " +
-            "FROM IntakeHistory " +
-            "INNER JOIN Meds ON IntakeHistory.med_id = Meds.id " +
-            "INNER JOIN MedSchedules ON IntakeHistory.med_id = MedSchedules.med_id " +
-            "WHERE IntakeHistory.scheduled_date BETWEEN :start AND :end " +
-            "GROUP BY IntakeHistory.id " +
-            "ORDER BY IntakeHistory.scheduled_time ASC")
+    @Query("SELECT h.*, m.name, m.unit, s.dosage " +
+            "FROM IntakeHistory h " +
+            "INNER JOIN Meds m ON h.med_id = m.id " +
+            "INNER JOIN MedSchedules s ON (h.med_id = s.med_id AND h.scheduled_time = s.scheduled_time) " +
+            "WHERE h.scheduled_date BETWEEN :start AND :end " +
+            "AND (h.status != 'EXPECTED' OR m.is_active = 1) " +
+            "ORDER BY h.scheduled_time ASC")
     LiveData<List<MedWithHistory>> getTodayHistoryLiveData(long start, long end);
-
     @Query("UPDATE IntakeHistory SET status = :status, actual_intake_time = :time WHERE id = :id")
     void updateStatus(long id, String status, String time);
 
@@ -42,4 +41,19 @@ public interface IntakeDao {
             "WHERE med_id = :medId AND scheduled_time = :scheduledTime " +
             "AND scheduled_date = :todayStart")
     void updateStatusByMedAndTime(long medId, String scheduledTime, String status, String time, long todayStart);
+
+    @Query("DELETE FROM IntakeHistory WHERE med_id = :medId AND status = 'EXPECTED' " +
+            "AND scheduled_date >= :todayStart")
+    void deleteFutureExpectedIntakes(long medId, long todayStart);
+
+    @Query("SELECT EXISTS(SELECT 1 FROM IntakeHistory WHERE med_id = :medId " +
+            "AND scheduled_date = :date AND scheduled_time = :time)")
+    boolean checkIfExistsSync(long medId, long date, String time);
+
+    @Query("SELECT * FROM IntakeHistory WHERE id = :id")
+    IntakeHistory getByIdSync(long id);
+
+    @Query("DELETE FROM IntakeHistory WHERE id = :id")
+    void deleteByIdSync(long id);
+
 }

@@ -20,10 +20,14 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.medschedules.data.entities.Meds;
+import com.example.medschedules.data.local.MedWithTimes;
 import com.example.medschedules.data.repository.MedsRepository;
+import com.example.medschedules.models.TimeDosage;
 import com.example.medschedules.services.MedsService;
 import com.example.medschedules.services.MedsServiceImpl;
 import com.example.medschedules.utils.NotificationHelper;
+import com.example.medschedules.utils.Result;
+import com.example.medschedules.data.entities.MedSchedules;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -49,6 +53,9 @@ public class AddMedActivity extends AppCompatActivity {
     private int cycleWorkDays = 1;
     private int cycleRestDays = 0;
     private MedsService medsService;
+    private int currentMedId = -1; // -1 означає, що ми створюємо нові ліки
+    private Meds currentMed;
+    private List<String> oldTimes = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +64,13 @@ public class AddMedActivity extends AppCompatActivity {
 
         MedsRepository repository = new MedsRepository(this);
         medsService = new MedsServiceImpl(repository);
+
+        currentMedId = getIntent().getIntExtra("extra_med_id", -1);
+        NotificationHelper.requestBatteryOptimizationExemption(this);
+
+        if (currentMedId != -1) {
+            setupEditMode();
+        }
 
         initViews();
         setupUnitsSpinner();
@@ -88,6 +102,116 @@ public class AddMedActivity extends AppCompatActivity {
 
         endDate.add(Calendar.DAY_OF_MONTH, 7);
         updateDateLabels();
+    }
+
+    private void setupEditMode() {
+
+        TextView tvTitle = findViewById(R.id.tvToolbarTitle);
+        if (tvTitle != null) tvTitle.setText("Деталі курсу");
+
+
+        View btnDelete = findViewById(R.id.btnDeleteMed);
+        if (btnDelete != null) {
+            btnDelete.setVisibility(View.VISIBLE);
+            btnDelete.setOnClickListener(v -> showDeleteConfirmation());
+        }
+
+
+        medsService.getMedicationById(currentMedId, result -> {
+            if (result instanceof Result.Success) {
+                MedWithTimes data = ((Result.Success<MedWithTimes>) result).data;
+
+                oldTimes.clear();
+                for (MedSchedules s : data.schedules) {
+                    oldTimes.add(s.scheduled_time);
+                }
+
+                runOnUiThread(() -> fillFieldsWithData(data));
+            }
+        });
+    }
+
+    private void fillFieldsWithData(MedWithTimes data) {
+        Meds med = data.med;
+
+        // 1. Текстові поля
+        etMedName.setText(med.name);
+        etDescription.setText(med.description);
+
+        // 2. Вибір одиниць у Spinner
+        boolean found = false;
+        ArrayAdapter<String> adapter = (ArrayAdapter<String>) spinnerUnits.getAdapter();
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (adapter.getItem(i).equals(med.unit)) {
+                spinnerUnits.setSelection(i);
+                found = true;
+                break;
+            }
+        }
+
+
+        // 3. Дати
+        startDate.setTimeInMillis(med.start_date);
+        if (med.end_date != null) {
+            endDate.setTimeInMillis(med.end_date);
+            cbEndDate.setChecked(true);
+        } else {
+            if (med.end_date != null) {
+                long diff = med.end_date - med.start_date;
+                int days = (int) (diff / (24 * 60 * 60 * 1000)) + 1;
+                npDaysCount.setValue(days);
+                cbDaysCount.setChecked(true);
+            } else {
+                cbIsPermanent.setChecked(true);
+            }
+        }
+        updateDateLabels();
+
+        // 4. Частота
+        if ("DAILY".equals(med.frequency_type)) {
+            rgFrequency.check(R.id.rbDaily);
+        } else if ("DAYS_OF_WEEK".equals(med.frequency_type)) {
+            rgFrequency.check(R.id.rbSpecificDays);
+            setupSelectedDays(med.days_of_week);
+        } else if ("CYCLIC".equals(med.frequency_type)) {
+            rgFrequency.check(R.id.rbCyclic);
+            this.cycleWorkDays = med.cycle_on_days;
+            this.cycleRestDays = med.cycle_off_days;
+            tvCycleValue.setText(cycleWorkDays + " прийом, " + cycleRestDays + " перерва");
+        }
+
+        // 5. Години прийому
+        scheduleContainer.removeAllViews();
+        for (MedSchedules s : data.schedules) {
+            addTimeRow(s.scheduled_time, s.dosage);
+        }
+    }
+
+    // Допоміжний метод для чекбоксів днів тижня
+    private void setupSelectedDays(String daysString) {
+        if (daysString == null) return;
+        int[][] dayMapping = {
+                {R.id.cbMon, 2}, {R.id.cbTue, 3}, {R.id.cbWed, 4},
+                {R.id.cbThu, 5}, {R.id.cbFri, 6}, {R.id.cbSat, 7}, {R.id.cbSun, 1}
+        };
+        for (int[] pair : dayMapping) {
+            CheckBox cb = findViewById(pair[0]);
+            if (cb != null) cb.setChecked(daysString.contains(String.valueOf(pair[1])));
+        }
+    }
+
+    private void showDeleteConfirmation() {
+        new AlertDialog.Builder(this)
+                .setTitle("Видалити курс?")
+                .setMessage("Ви впевнені? Це скасує всі нагадування.")
+                .setPositiveButton("Так", (dialog, which) -> {
+                    // Видаляємо аларми перед видаленням з БД
+                    NotificationHelper.cancelMultipleAlarms(this, (long)currentMedId, oldTimes);
+                    medsService.deactivateMedication(currentMedId);
+                    finish();
+                })
+                .setNegativeButton("Ні", null)
+                .show();
     }
 
     private void setupFrequencyLogic() {
@@ -180,8 +304,12 @@ public class AddMedActivity extends AppCompatActivity {
             return;
         }
 
-        // 1. Збираємо дані для сутності Meds
         Meds med = new Meds();
+        if (currentMedId != -1) {
+            med.id = currentMedId;
+        }
+
+        // 1. Збираємо дані для сутності Meds
         med.name = name;
         med.description = etDescription.getText().toString();
         med.unit = spinnerUnits.getSelectedItem().toString();
@@ -211,11 +339,21 @@ public class AddMedActivity extends AppCompatActivity {
         }
 
         // 2. Збираємо список годин
-        List<String> selectedTimes = new ArrayList<>();
+        List<TimeDosage> selectedTimes = new ArrayList<>();
         for (int i = 0; i < scheduleContainer.getChildCount(); i++) {
             View row = scheduleContainer.getChildAt(i);
             TextView tvTime = row.findViewById(R.id.tvTime);
-            selectedTimes.add(tvTime.getText().toString());
+            EditText etDosage = row.findViewById(R.id.etDosageValue); // Поле дози
+
+            String time = tvTime.getText().toString();
+            double dose = 1.0;
+            try {
+                if (etDosage != null) {
+                    dose = Double.parseDouble(etDosage.getText().toString());
+                }
+            } catch (Exception e) { dose = 1.0; }
+
+            selectedTimes.add(new TimeDosage(time, dose));
         }
 
         if (selectedTimes.isEmpty()) {
@@ -223,31 +361,45 @@ public class AddMedActivity extends AppCompatActivity {
             return;
         }
 
-        medsService.registerMedication(med, selectedTimes, result -> {
-            runOnUiThread(() -> {
-                if (result instanceof com.example.medschedules.utils.Result.Success) {
 
-                    // Дістаємо ID прямо з результату успішного виконання
-                    long generatedMedId = ((com.example.medschedules.utils.Result.Success<Long>) result).data;
 
-                    for (String time : selectedTimes) {
-                        com.example.medschedules.utils.NotificationHelper.setAlarm(
-                                this,
-                                time,
-                                med.name,
-                                med.description,
-                                generatedMedId // Тепер тут точно не 0
-                        );
+        if (currentMedId != -1) {
+            // ОНОВЛЕННЯ
+            medsService.updateMedication(med, selectedTimes, result -> {
+                runOnUiThread(() -> {
+                    if (result instanceof Result.Success) {
+                        NotificationHelper.cancelMultipleAlarms(this, (long)currentMedId, oldTimes);
+                        for (TimeDosage td : selectedTimes) {
+                            NotificationHelper.setAlarm(this, td.time, med.name, med.description, (long)currentMedId);
+                        }
+                        Toast.makeText(this, "Зміни збережено", Toast.LENGTH_SHORT).show();
+                        finish();
+                    } else if (result instanceof Result.Error) {
+                        // Виводимо текст помилки з сервісу (наприклад, "Доза має бути більшою за нуль")
+                        String errorMsg = ((Result.Error<?>) result).exception.getMessage();
+                        Toast.makeText(this, errorMsg != null ? errorMsg : "Помилка при оновленні", Toast.LENGTH_LONG).show();
                     }
-
-                    Toast.makeText(this, "Ліки додано!", Toast.LENGTH_SHORT).show();
-                    finish();
-                } else if (result instanceof com.example.medschedules.utils.Result.Error) {
-                    Exception error = ((com.example.medschedules.utils.Result.Error<?>) result).exception;
-                    Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
-                }
+                });
             });
-        });
+        } else {
+            // СТВОРЕННЯ
+            medsService.registerMedication(med, selectedTimes, result -> {
+                runOnUiThread(() -> {
+                    if (result instanceof Result.Success) {
+                        long generatedId = ((Result.Success<Long>) result).data;
+                        for (TimeDosage td : selectedTimes) {
+                            NotificationHelper.setAlarm(this, td.time, med.name, med.description, generatedId);
+                        }
+                        Toast.makeText(this, "Ліки додано!", Toast.LENGTH_SHORT).show();
+                        finish();
+                    } else if (result instanceof Result.Error) {
+                        // Виводимо текст помилки з сервісу
+                        String errorMsg = ((Result.Error<?>) result).exception.getMessage();
+                        Toast.makeText(this, errorMsg != null ? errorMsg : "Помилка при збереженні", Toast.LENGTH_LONG).show();
+                    }
+                });
+            });
+        }
     }
 
     private void updateDurationVisibility() {
@@ -284,7 +436,7 @@ public class AddMedActivity extends AppCompatActivity {
         }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show();
     }
 
-    private void addTimeRow(String time) {
+    private void addTimeRow(String time, double dosage) {
         for (int i = 0; i < scheduleContainer.getChildCount(); i++) {
             View row = scheduleContainer.getChildAt(i);
             TextView existingTime = row.findViewById(R.id.tvTime);
@@ -296,7 +448,13 @@ public class AddMedActivity extends AppCompatActivity {
 
         View rowView = LayoutInflater.from(this).inflate(R.layout.item_schedule_row, null);
         TextView tvTime = rowView.findViewById(R.id.tvTime);
+        EditText etDosage = rowView.findViewById(R.id.etDosageValue); // ВАЖЛИВО: перевір ID у своєму XML
+
         tvTime.setText(time);
+        if (etDosage != null) {
+            etDosage.setText(String.valueOf(dosage)); // Ставимо дозу (напр. 1.0)
+        }
+
         ((TextView) rowView.findViewById(R.id.tvUnitLabel)).setText(spinnerUnits.getSelectedItem().toString());
 
         View layoutTimePicker = rowView.findViewById(R.id.layoutTimePicker);
@@ -334,6 +492,10 @@ public class AddMedActivity extends AppCompatActivity {
 
         scheduleContainer.addView(rowView);
         sortScheduleRows();
+    }
+
+    private void addTimeRow(String time) {
+        addTimeRow(time, 1.0);
     }
 
     private void sortScheduleRows() {

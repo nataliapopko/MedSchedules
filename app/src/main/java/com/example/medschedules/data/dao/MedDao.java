@@ -4,10 +4,14 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
+import androidx.room.Delete;
+import androidx.room.Update;
 
 import com.example.medschedules.data.entities.IntakeHistory;
 import com.example.medschedules.data.entities.MedSchedules;
 import com.example.medschedules.data.entities.Meds;
+import com.example.medschedules.data.local.MedWithTimes;
 
 import java.util.List;
 
@@ -28,7 +32,38 @@ public interface MedDao {
     @Query("SELECT * FROM MedSchedules WHERE med_id = :medId")
     List<MedSchedules> getSchedulesForMedSync(int medId);
 
-    // Якщо ти захочеш зробити вибірку тільки АКТИВНИХ ліків (де дата кінця ще не настала)
+
     @Query("SELECT * FROM meds WHERE end_date IS NULL OR end_date >= :currentTime")
     List<Meds> getActiveCoursesSync(long currentTime);
+
+
+    @Transaction
+    @Query("SELECT * FROM meds")
+    public List<MedWithTimes> getAllMedsWithTimes();
+
+    @Delete
+    void delete(Meds med);
+
+    @Query("DELETE FROM Meds WHERE id = :medId")
+    void deleteById(int medId);
+
+    @Query("SELECT * FROM Meds WHERE id = :id")
+    Meds getById(int id);
+
+    @Query("SELECT scheduled_time FROM MedSchedules WHERE med_id = :medId")
+    List<String> getScheduleTimes(int medId);
+
+    @Update
+    void update(Meds med);
+
+    @Query("DELETE FROM MedSchedules WHERE med_id = :medId")
+    void deleteSchedulesByMedId(int medId);
+
+
+    @Transaction
+    @Query("SELECT * FROM Meds WHERE id = :id")
+    MedWithTimes getMedWithTimesById(int id);
+
+    @Query("UPDATE Meds SET is_active = 0 WHERE id = :medId")
+    void deactivateMed(long medId);
 }

@@ -15,7 +15,7 @@ import com.example.medschedules.data.entities.Meds;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {Meds.class, MedSchedules.class, IntakeHistory.class}, version = 2)
+@Database(entities = {Meds.class, MedSchedules.class, IntakeHistory.class}, version = 3)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract MedDao medDao();
     public abstract IntakeDao intakeDao();
