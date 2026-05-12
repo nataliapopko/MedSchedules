@@ -73,6 +73,7 @@ public class NotificationHelper {
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
         }
 
+
         Log.d("ALARM_DEBUG", "Встановлено аларм для " + medName + " [" + time + "], RC: " + requestCode);
     }
 
