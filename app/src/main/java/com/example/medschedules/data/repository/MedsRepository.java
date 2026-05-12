@@ -14,7 +14,7 @@ import com.example.medschedules.data.dao.IntakeDao;
 import com.example.medschedules.data.local.MedWithTimes;
 import com.example.medschedules.utils.NotificationHelper;
 import com.example.medschedules.utils.Result;
-import com.example.medschedules.models.TimeDosage;
+import com.example.medschedules.data.local.TimeDosage;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -391,6 +391,30 @@ public class MedsRepository {
                 if (callback != null) {
                     callback.onComplete(new Result.Success<>(data));
                 }
+            } catch (Exception e) {
+                if (callback != null) callback.onComplete(new Result.Error<>(e));
+            }
+        });
+    }
+
+    // Додай цей метод, щоб воркер міг отримати розклад
+    public List<TimeDosage> getTimesForMedWithDosageSync(int medId) {
+        return medDao.getSchedulesForWorkerSync(medId);
+    }
+
+    // Зробимо обгортку для генерації, щоб викликати її з воркера
+    public void generateHistoryForWorker(int medId, Meds med, List<TimeDosage> times) {
+        generateUpdatedHistory(medId, med, times);
+    }
+
+    public void nukeDatabase(RepositoryCallback<Boolean> callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            try {
+                db.runInTransaction(() -> {
+                    intakeDao.deleteAllHistory();
+                    medDao.deleteAllMeds();
+                });
+                if (callback != null) callback.onComplete(new Result.Success<>(true));
             } catch (Exception e) {
                 if (callback != null) callback.onComplete(new Result.Error<>(e));
             }

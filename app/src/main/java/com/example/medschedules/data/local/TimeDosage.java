@@ -1,4 +1,4 @@
-package com.example.medschedules.models;
+package com.example.medschedules.data.local;
 
 public class TimeDosage {
     public String time;

@@ -146,27 +146,4 @@ public class NotificationHelper {
                     .show();
         }
     }
-
-    public static void requestBatteryOptimizationExemption(Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-            String packageName = context.getPackageName();
-
-            // Перевіряємо, чи ми вже в білому списку
-            if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
-                // Створюємо діалог, щоб пояснити користувачу, навіщо це потрібно
-                new AlertDialog.Builder(context)
-                        .setTitle("Енергозбереження")
-                        .setMessage("Ваш телефон може 'присипляти' додаток для економії заряду, через що нагадування можуть запізнюватися. Будь ласка, вимкніть обмеження для цього додатка.")
-                        .setPositiveButton("Налаштувати", (dialog, which) -> {
-                            Intent intent = new Intent();
-                            intent.setAction(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                            intent.setData(Uri.parse("package:" + packageName));
-                            context.startActivity(intent);
-                        })
-                        .setNegativeButton("Скасувати", null)
-                        .show();
-            }
-        }
-    }
 }

@@ -9,12 +9,16 @@ import androidx.lifecycle.Transformations;
 
 import com.example.medschedules.data.local.MedWithHistory;
 import com.example.medschedules.data.repository.MedsRepository;
+import com.example.medschedules.services.MedsService;
+import com.example.medschedules.services.MedsServiceImpl;
 
 import java.util.Calendar;
 import java.util.List;
 
 public class MedsViewModel extends AndroidViewModel {
     private final MedsRepository repository;
+    private final MedsService medsService;
+
 
     // Сюди ми будемо записувати дату, яку вибрав користувач у календарі
     private final MutableLiveData<Long> selectedDate = new MutableLiveData<>();
@@ -24,12 +28,12 @@ public class MedsViewModel extends AndroidViewModel {
 
     public MedsViewModel(@NonNull Application application) {
         super(application);
-        repository = new MedsRepository(application);
+        this.repository = new MedsRepository(application);
+        // ВИПРАВЛЕНО: Ініціалізуємо сервіс через його реалізацію
+        this.medsService = new MedsServiceImpl(repository);
 
-        // Встановлюємо початкову дату — сьогодні
         selectedDate.setValue(System.currentTimeMillis());
 
-        // Магія: коли змінюється дата, автоматично робиться новий запит до бази
         dayHistory = Transformations.switchMap(selectedDate, date -> {
             long start = getStartOfDay(date);
             long end = getEndOfDay(date);
@@ -56,7 +60,6 @@ public class MedsViewModel extends AndroidViewModel {
         return calendar.getTimeInMillis();
     }
 
-    // Метод для встановлення часу на 23:59:59:999
     private long getEndOfDay(long timestamp) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(timestamp);
@@ -65,5 +68,18 @@ public class MedsViewModel extends AndroidViewModel {
         calendar.set(Calendar.SECOND, 59);
         calendar.set(Calendar.MILLISECOND, 999);
         return calendar.getTimeInMillis();
+    }
+
+    public void resetApplication() {
+        // Використовуємо сервіс для повного очищення бази даних
+        medsService.nukeAllData(result -> {
+            if (result instanceof com.example.medschedules.utils.Result.Success) {
+                // Після видалення оновлюємо поточну дату, щоб LiveData тригернула порожній список
+                Long current = selectedDate.getValue();
+                if (current != null) {
+                    selectedDate.postValue(current);
+                }
+            }
+        });
     }
 }

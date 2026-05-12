@@ -7,7 +7,7 @@ import com.example.medschedules.data.local.AppDatabase;
 import com.example.medschedules.data.local.MedWithTimes;
 import com.example.medschedules.data.repository.MedsRepository;
 import com.example.medschedules.models.CourseUIModel;
-import com.example.medschedules.models.TimeDosage; // Імпортуємо твою нову модель
+import com.example.medschedules.data.local.TimeDosage; // Імпортуємо твою нову модель
 import com.example.medschedules.utils.CourseFormatter;
 import com.example.medschedules.utils.Result;
 
@@ -153,5 +153,11 @@ public class MedsServiceImpl implements MedsService {
     @Override
     public void deactivateMedication(int id) {
         repository.deactivateMedication(id);
+    }
+
+    @Override
+    public void nukeAllData(MedsRepository.RepositoryCallback<Boolean> callback) {
+
+        repository.nukeDatabase(callback);
     }
 }

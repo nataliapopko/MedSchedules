@@ -56,4 +56,7 @@ public interface IntakeDao {
     @Query("DELETE FROM IntakeHistory WHERE id = :id")
     void deleteByIdSync(long id);
 
+    @Query("DELETE FROM IntakeHistory")
+    void deleteAllHistory();
+
 }

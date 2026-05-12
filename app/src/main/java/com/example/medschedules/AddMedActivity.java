@@ -22,7 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.medschedules.data.entities.Meds;
 import com.example.medschedules.data.local.MedWithTimes;
 import com.example.medschedules.data.repository.MedsRepository;
-import com.example.medschedules.models.TimeDosage;
+import com.example.medschedules.data.local.TimeDosage;
 import com.example.medschedules.services.MedsService;
 import com.example.medschedules.services.MedsServiceImpl;
 import com.example.medschedules.utils.NotificationHelper;
@@ -66,7 +66,7 @@ public class AddMedActivity extends AppCompatActivity {
         medsService = new MedsServiceImpl(repository);
 
         currentMedId = getIntent().getIntExtra("extra_med_id", -1);
-        NotificationHelper.requestBatteryOptimizationExemption(this);
+
 
         if (currentMedId != -1) {
             setupEditMode();

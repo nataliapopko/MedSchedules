@@ -17,6 +17,7 @@ android:layout_height="match_parent">
     android:layout_width="match_parent"
     android:layout_height="64dp"
     app:layout_constraintBottom_toBottomOf="parent"
-    app:menu="@menu/bottom_nav_menu" />
+    app:menu="@menu/bottom_nav_menu"
+    app:labelVisibilityMode="labeled" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

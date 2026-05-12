@@ -8,10 +8,10 @@ import androidx.room.Transaction;
 import androidx.room.Delete;
 import androidx.room.Update;
 
-import com.example.medschedules.data.entities.IntakeHistory;
 import com.example.medschedules.data.entities.MedSchedules;
 import com.example.medschedules.data.entities.Meds;
 import com.example.medschedules.data.local.MedWithTimes;
+import com.example.medschedules.data.local.TimeDosage;
 
 import java.util.List;
 
@@ -66,4 +66,12 @@ public interface MedDao {
 
     @Query("UPDATE Meds SET is_active = 0 WHERE id = :medId")
     void deactivateMed(long medId);
+
+    @Query("SELECT scheduled_time as time, dosage as dosage FROM MedSchedules WHERE med_id = :medId")
+    List<TimeDosage> getSchedulesForWorkerSync(int medId);
+
+    @Query("DELETE FROM meds")
+    void deleteAllMeds();
+
+
 }

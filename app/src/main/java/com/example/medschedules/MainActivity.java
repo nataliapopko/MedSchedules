@@ -24,6 +24,7 @@ import com.example.medschedules.models.DateModel;
 import com.example.medschedules.services.MedsService;
 import com.example.medschedules.services.MedsServiceImpl;
 import com.example.medschedules.ui.main.CalendarAdapter;
+import com.example.medschedules.utils.NotificationHelper;
 import com.example.medschedules.utils.Result;
 import com.example.medschedules.viewmodels.MedsViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -36,16 +37,21 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
 import androidx.lifecycle.ViewModelProvider;
 
 
 public class MainActivity extends AppCompatActivity {
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation);
+        NotificationHelper.checkAllPermissions(this);
 
         // Ставимо початковий фрагмент
         if (savedInstanceState == null) {
@@ -58,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
             Fragment selected = null;
             if (item.getItemId() == R.id.nav_main) selected = new MainFragment();
             else if (item.getItemId() == R.id.nav_courses) selected = new CoursesFragment();
+            else if (item.getItemId() == R.id.nav_settings) selected = new SettingsFragment();
 
             if (selected != null) {
                 getSupportFragmentManager().beginTransaction()
@@ -69,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Канал сповіщень залишаємо тут (один раз при запуску)
         createNotificationChannel();
+        setupHistoryGenerator();
     }
 
     private void createNotificationChannel() {
@@ -103,5 +111,24 @@ public class MainActivity extends AppCompatActivity {
                 manager.createNotificationChannel(channel);
             }
         }
+    }
+
+    private void setupHistoryGenerator() {
+        androidx.work.Constraints constraints = new androidx.work.Constraints.Builder()
+                .setRequiresBatteryNotLow(true)
+                .build();
+
+        androidx.work.PeriodicWorkRequest historyRequest =
+                new androidx.work.PeriodicWorkRequest.Builder(
+                        com.example.medschedules.workers.MedHistoryWorker.class,
+                        24, TimeUnit.HOURS)
+                        .setConstraints(constraints)
+                        .build();
+
+        androidx.work.WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "MedHistoryUpdate",
+                androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                historyRequest
+        );
     }
 }

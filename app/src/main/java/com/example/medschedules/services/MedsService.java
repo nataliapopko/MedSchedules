@@ -3,12 +3,10 @@ package com.example.medschedules.services;
 import com.example.medschedules.data.entities.Meds;
 import com.example.medschedules.data.local.MedWithTimes;
 import com.example.medschedules.data.repository.MedsRepository;
-import com.example.medschedules.data.local.MedWithHistory;
 import com.example.medschedules.models.CourseUIModel;
-import com.example.medschedules.models.TimeDosage;
+import com.example.medschedules.data.local.TimeDosage;
 import com.example.medschedules.utils.Result;
 
-import java.util.Calendar;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -28,4 +26,6 @@ public interface MedsService {
     void deactivateMedication(int id);
 
     void updateMedication(Meds med, List<TimeDosage> times, Consumer<Result<Boolean>> callback);
+
+    void nukeAllData(MedsRepository.RepositoryCallback<Boolean> callback);
 }
