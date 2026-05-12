@@ -113,6 +113,10 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+
+
+
+
     private void setupHistoryGenerator() {
         androidx.work.Constraints constraints = new androidx.work.Constraints.Builder()
                 .setRequiresBatteryNotLow(true)

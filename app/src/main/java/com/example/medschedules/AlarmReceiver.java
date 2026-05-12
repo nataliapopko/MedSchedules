@@ -56,8 +56,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                         .bigText(description != null && !description.isEmpty() ? description : "Не забудьте прийняти ліки"))
                 .addAction(0, "ВИКОНАТИ", donePendingIntent)
                 .addAction(0, "ПРОПУСТИТИ", skipPendingIntent)
-                .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+                .setCategory(NotificationCompat.CATEGORY_REMINDER);
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
