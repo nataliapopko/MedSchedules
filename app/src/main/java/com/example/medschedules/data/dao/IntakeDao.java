@@ -31,6 +31,12 @@ public interface IntakeDao {
             "AND (h.status != 'EXPECTED' OR m.is_active = 1) " +
             "ORDER BY h.scheduled_time ASC")
     LiveData<List<MedWithHistory>> getTodayHistoryLiveData(long start, long end);
+
+
+
+
+
+
     @Query("UPDATE IntakeHistory SET status = :status, actual_intake_time = :time WHERE id = :id")
     void updateStatus(long id, String status, String time);
 
@@ -59,4 +65,7 @@ public interface IntakeDao {
     @Query("DELETE FROM IntakeHistory")
     void deleteAllHistory();
 
+    @Query("DELETE FROM IntakeHistory WHERE med_id = :medId AND scheduled_time = :deletedTime " +
+            "AND ((scheduled_date > :todayStart) OR (scheduled_date = :todayStart AND status = 'EXPECTED'))")
+    void deleteSpecificTimeFromHistory(int medId, String deletedTime, long todayStart);
 }

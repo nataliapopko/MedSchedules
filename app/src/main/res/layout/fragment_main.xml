@@ -2,6 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FAFAFA">
@@ -23,7 +24,7 @@
                 android:id="@+id/tvCurrentMonth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="May 24"
+                android:text="May 2026"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 android:textColor="@android:color/black" />
@@ -54,17 +55,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:animateLayoutChanges="true">
-
-            <TextView
-                android:id="@+id/tvGoToToday"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Повернутися на Сьогодні"
-                android:visibility="gone"
-                android:padding="12dp"
-                android:textColor="@color/ic_launcher_background"/>
+            android:animateLayoutChanges="true"
+            android:paddingBottom="80dp"> <TextView
+            android:id="@+id/tvGoToToday"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Повернутися на Сьогодні"
+            android:visibility="gone"
+            android:padding="12dp"
+            android:textColor="@color/ic_launcher_background"/>
 
             <LinearLayout
                 android:id="@+id/layoutEmptyState"
@@ -97,12 +97,11 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="40dp"
-                android:visibility="gone">
-                <ImageView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/check"
-                    app:tint="#4CAF50" />
+                android:visibility="visible"> <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:src="@drawable/check"
+                app:tint="#4CAF50" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -112,8 +111,6 @@
                     android:textColor="#4CAF50"
                     android:layout_marginTop="8dp" />
             </LinearLayout>
-
-
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/medsRecyclerView"
@@ -156,11 +153,12 @@
         android:id="@+id/fabAddMed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="16dp"
         app:backgroundTint="#FF5722"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:src="@android:drawable/ic_input_add" />
+        android:src="@android:drawable/ic_input_add"
+        android:contentDescription="Додати ліки" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

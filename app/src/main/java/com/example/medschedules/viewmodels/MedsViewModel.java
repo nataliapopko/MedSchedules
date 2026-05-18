@@ -29,10 +29,8 @@ public class MedsViewModel extends AndroidViewModel {
     public MedsViewModel(@NonNull Application application) {
         super(application);
         this.repository = new MedsRepository(application);
-        // ВИПРАВЛЕНО: Ініціалізуємо сервіс через його реалізацію
         this.medsService = new MedsServiceImpl(repository);
-
-        selectedDate.setValue(System.currentTimeMillis());
+        selectedDate.postValue(System.currentTimeMillis());
 
         dayHistory = Transformations.switchMap(selectedDate, date -> {
             long start = getStartOfDay(date);
@@ -46,7 +44,7 @@ public class MedsViewModel extends AndroidViewModel {
     }
 
     public void setDate(long timestamp) {
-        selectedDate.setValue(timestamp);
+        selectedDate.postValue(timestamp);
     }
 
     // Метод для встановлення часу на 00:00:00:000

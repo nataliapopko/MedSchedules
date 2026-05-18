@@ -144,12 +144,49 @@ public class MedsRepository {
         });
     }
 
+//    public void updateIntakeStatusSync(long historyId, String status) {
+//        // 1. Визначаємо час прийому
+//        String actualTime = status.equals("TAKEN") ?
+//                new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date()) : null;
+//
+//        // 2. Оновлюємо статус в БД (Dao)
+//        intakeDao.updateStatus(historyId, status, actualTime);
+//    }
+
+
     public void updateIntakeStatusSync(long historyId, String status) {
         // 1. Визначаємо час прийому
         String actualTime = status.equals("TAKEN") ?
                 new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date()) : null;
 
-        // 2. Оновлюємо статус в БД (Dao)
+        if ("TAKEN".equals(status)) {
+            // Отримуємо сам запис з історії, щоб дізнатися med_id та запланований час
+            IntakeHistory intake = intakeDao.getByIdSync(historyId);
+            if (intake != null) {
+                // Шукаємо дозу в розкладі для цього конкретного часу
+                List<MedSchedules> schedules = medDao.getSchedulesForMedSync(intake.med_id);
+                double currentDosage = 0.0;
+                if (schedules != null) {
+                    for (MedSchedules s : schedules) {
+                        if (s.scheduled_time.equals(intake.scheduled_time)) {
+                            currentDosage = s.dosage;
+                            break;
+                        }
+                    }
+                }
+
+                // Записуємо дозу прямо в історію, фіксуючи факт прийому
+                intake.status = status;
+                intake.actual_intake_time = actualTime;
+                intake.actual_dosage = currentDosage; // ОСЬ ТУТ ХОРОНИТЬСЯ НАША ДОЗА!
+                intake.lastUpdated = System.currentTimeMillis();
+
+                intakeDao.updateIntake(intake);
+                return;
+            }
+        }
+
+        // Якщо це пропуск (MISSED) або щось інше, просто міняємо статус без дози
         intakeDao.updateStatus(historyId, status, actualTime);
     }
 
@@ -263,24 +300,120 @@ public class MedsRepository {
         intakeDao.deleteByIdSync(id);
     }
 
+//    public void updateMedication(Meds med, List<TimeDosage> times, RepositoryCallback<Boolean> callback) {
+//        AppDatabase.databaseWriteExecutor.execute(() -> {
+//            try {
+//                db.runInTransaction(() -> {
+//                    // 1. Зчитуємо старий розклад годин, поки він ще є в базі
+//                    List<MedSchedules> oldSchedules = medDao.getSchedulesForMedSync(med.id);
+//
+//                    Calendar nowCal = Calendar.getInstance();
+//                    long todayStart = getStartOfDay(nowCal.getTimeInMillis());
+//
+//                    // 2. Скасовуємо аларми для старих годин
+//                    if (oldSchedules != null) {
+//                        for (MedSchedules s : oldSchedules) {
+//                            NotificationHelper.cancelAlarm(context, s.scheduled_time, (long) med.id);
+//                        }
+//                    }
+//
+//                    // 3. Оновлюємо сам курс ліків (назву, опис, дати)
+//                    med.lastUpdated = System.currentTimeMillis();
+//                    medDao.update(med);
+//
+//                    // 4. Формуємо новий розклад годин для MedSchedules
+//                    List<MedSchedules> schedulesToInsert = new ArrayList<>();
+//
+//                    // Спочатку додаємо туди всі актуальні години, які користувач залишив або додав
+//                    for (TimeDosage td : times) {
+//                        MedSchedules s = new MedSchedules();
+//                        s.med_id = med.id;
+//                        s.userId = "local_user";
+//                        s.scheduled_time = td.time;
+//                        s.dosage = td.dosage;
+//                        s.lastUpdated = System.currentTimeMillis();
+//                        schedulesToInsert.add(s);
+//                    }
+//
+//                    // ТЕПЕР ХИТРИЙ ЗАХИСТ ВИПИТИХ ЛІКІВ:
+//                    if (oldSchedules != null) {
+//                        for (MedSchedules oldS : oldSchedules) {
+//                            boolean stillExists = false;
+//                            for (TimeDosage newTd : times) {
+//                                if (oldS.scheduled_time.equals(newTd.time)) {
+//                                    stillExists = true;
+//                                    break;
+//                                }
+//                            }
+//
+//                            // Якщо стару годину було видалено користувачем у вікні редагування
+//                            if (!stillExists) {
+//                                // Видаляємо цей час з історії на майбутнє, а на сьогодні видаляємо ТІЛЬКИ якщо статус EXPECTED
+//                                intakeDao.deleteSpecificTimeFromHistory(med.id, oldS.scheduled_time, todayStart);
+//
+//                                // Перевіряємо: якщо після чистки запис на сьогодні все ще існує,
+//                                // значить його статус був TAKEN або MISSED (наш SQL-запит його захистив).
+//                                boolean isAlreadyTakenToday = intakeDao.checkIfExistsSync(med.id, todayStart, oldS.scheduled_time);
+//
+//                                if (isAlreadyTakenToday) {
+//                                    // Раз він випитий, ми ПРИМУСОВО вставляємо цю годину назад у розклад.
+//                                    // Вона побуде там суто до кінця сьогоднішнього дня, щоб INNER JOIN не приховував картку
+//                                    MedSchedules protectiveSchedule = new MedSchedules();
+//                                    protectiveSchedule.med_id = med.id;
+//                                    protectiveSchedule.userId = "local_user";
+//                                    protectiveSchedule.scheduled_time = oldS.scheduled_time;
+//                                    protectiveSchedule.dosage = oldS.dosage; // Зберігаємо стару дозу
+//                                    protectiveSchedule.lastUpdated = System.currentTimeMillis();
+//                                    schedulesToInsert.add(protectiveSchedule);
+//                                }
+//                            }
+//                        }
+//                    }
+//
+//                    // Очищаємо старі шаблони розкладу і записуємо наш збалансований список
+//                    medDao.deleteSchedulesByMedId(med.id);
+//                    medDao.insertSchedules(schedulesToInsert);
+//
+//                    // 5. ГЕНЕРАЦІЯ МАЙБУТНЬОГО
+//                    generateUpdatedHistory(med.id, med, times);
+//                });
+//
+//                // 7. Ставимо нові аларми
+//                for (TimeDosage td : times) {
+//                    NotificationHelper.setAlarm(context, td.time, med.name, med.description, (long) med.id);
+//                }
+//
+//                if (callback != null) callback.onComplete(new Result.Success<>(true));
+//            } catch (Exception e) {
+//                if (callback != null) callback.onComplete(new Result.Error<>(e));
+//            }
+//        });
+//    }
+
+
     public void updateMedication(Meds med, List<TimeDosage> times, RepositoryCallback<Boolean> callback) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             try {
-                // Використовуємо транзакцію, щоб операції йшли строго одна за одною
                 db.runInTransaction(() -> {
-                    // 1. Скасовуємо аларми
+                    // 1. Зчитуємо старий розклад годин
                     List<MedSchedules> oldSchedules = medDao.getSchedulesForMedSync(med.id);
-                    for (MedSchedules s : oldSchedules) {
-                        NotificationHelper.cancelAlarm(context, s.scheduled_time, (long) med.id);
+
+                    Calendar nowCal = Calendar.getInstance();
+                    long todayStart = getStartOfDay(nowCal.getTimeInMillis());
+
+                    // 2. Скасовуємо аларми для старих годин
+                    if (oldSchedules != null) {
+                        for (MedSchedules s : oldSchedules) {
+                            NotificationHelper.cancelAlarm(context, s.scheduled_time, (long) med.id);
+                        }
                     }
 
-                    // 2. Оновлюємо курс
+                    // 3. Оновлюємо сам курс ліків
                     med.lastUpdated = System.currentTimeMillis();
                     medDao.update(med);
 
-                    // 3. Оновлюємо розклад годин
-                    medDao.deleteSchedulesByMedId(med.id);
-                    List<MedSchedules> schedules = new ArrayList<>();
+                    // 4. Формуємо новий розклад годин (СТРОГО те, що прийшло з екрана редагування)
+                    List<MedSchedules> schedulesToInsert = new ArrayList<>();
                     for (TimeDosage td : times) {
                         MedSchedules s = new MedSchedules();
                         s.med_id = med.id;
@@ -288,19 +421,36 @@ public class MedsRepository {
                         s.scheduled_time = td.time;
                         s.dosage = td.dosage;
                         s.lastUpdated = System.currentTimeMillis();
-                        schedules.add(s);
+                        schedulesToInsert.add(s);
                     }
-                    medDao.insertSchedules(schedules);
 
-                    // 4. Очищення майбутнього (Тільки EXPECTED)
-                    long todayStart = getStartOfDay(System.currentTimeMillis());
-                    intakeDao.deleteFutureExpectedIntakes(med.id, todayStart);
+                    // Очищаємо старі записи в розкладі та вставляємо НОВИЙ чистий список годин
+                    medDao.deleteSchedulesByMedId(med.id);
+                    medDao.insertSchedules(schedulesToInsert);
 
-                    // 5. ГЕНЕРАЦІЯ (Тепер викликаємо її всередині транзакції!)
+                    // 5. ЧИСТИМО КАЛЕНДАР ВІД ВИДАЛЕНИХ ГОДИН
+                    if (oldSchedules != null) {
+                        for (MedSchedules oldS : oldSchedules) {
+                            boolean stillExists = false;
+                            for (TimeDosage newTd : times) {
+                                if (oldS.scheduled_time.equals(newTd.time)) {
+                                    stillExists = true;
+                                    break;
+                                }
+                            }
+
+                            // Якщо годину видалили в інтерфейсі — видаляємо всі її майбутні/сьогоднішні EXPECTED картки
+                            if (!stillExists) {
+                                intakeDao.deleteSpecificTimeFromHistory(med.id, oldS.scheduled_time, todayStart);
+                            }
+                        }
+                    }
+
+                    // 6. ГЕНЕРАЦІЯ МАЙБУТНЬОГО (створить EXPECTED тільки для нових/залишених годин)
                     generateUpdatedHistory(med.id, med, times);
                 });
 
-                // 6. Ставимо нові аларми (це вже поза транзакцією, бо це не БД)
+                // 7. Ставимо нові аларми
                 for (TimeDosage td : times) {
                     NotificationHelper.setAlarm(context, td.time, med.name, med.description, (long) med.id);
                 }
@@ -368,7 +518,7 @@ public class MedsRepository {
         }
     }
 
-    // Допоміжний метод, якщо його ще немає
+
     private long getStartOfDay(long millis) {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(millis);

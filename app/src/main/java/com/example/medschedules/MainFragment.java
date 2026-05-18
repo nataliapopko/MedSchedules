@@ -12,6 +12,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -37,12 +40,11 @@ public class MainFragment extends Fragment {
 
     private static final int CALENDAR_SIZE = 100001;
     private static final int CENTER_INDEX = CALENDAR_SIZE / 2;
-
     private RecyclerView calendarRecyclerView, medsRecyclerView, rvCompletedMeds;
     private MedsService medsService;
     private MedsAdapter medsAdapter, completedMedsAdapter;
     private ImageView ivExpandCompleted;
-    private LinearLayout layoutCompletedHeader;
+    private LinearLayout layoutCompletedHeader, headerContainer;
     private TextView tvCurrentMonth, tvGoToToday;
     private CalendarAdapter calendarAdapter;
     private MedsViewModel medsViewModel;
@@ -65,6 +67,7 @@ public class MainFragment extends Fragment {
         setupMedsList();
         setupCalendar();
         observeData();
+        setupSystemInsets();
 
         return view;
     }
@@ -79,6 +82,7 @@ public class MainFragment extends Fragment {
         tvGoToToday = view.findViewById(R.id.tvGoToToday);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
         layoutAllDone = view.findViewById(R.id.layoutAllDone);
+        headerContainer = view.findViewById(R.id.headerContainer);
 
         view.findViewById(R.id.ivCalendarBtn).setOnClickListener(v -> showDatePicker());
 
@@ -100,6 +104,30 @@ public class MainFragment extends Fragment {
         });
 
         updateHeaderDate(Calendar.getInstance());
+    }
+
+    private void setupSystemInsets() {
+        if (headerContainer != null) {
+            // Зберігаємо початковий падінг, який був прописаний в XML
+            final int basePaddingTop = headerContainer.getPaddingTop();
+            final int basePaddingLeft = headerContainer.getPaddingLeft();
+            final int basePaddingRight = headerContainer.getPaddingRight();
+            final int basePaddingBottom = headerContainer.getPaddingBottom();
+
+            ViewCompat.setOnApplyWindowInsetsListener(headerContainer, (v, windowInsets) -> {
+                // Отримуємо розміри системних панелей (статус-бару, чубчиків, вирізів під камеру)
+                Insets systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+
+                // Додаємо висоту статус-бару (systemBars.top) до базового верхнього відступу
+                v.setPadding(
+                        basePaddingLeft,
+                        basePaddingTop + systemBars.top,
+                        basePaddingRight,
+                        basePaddingBottom
+                );
+                return windowInsets;
+            });
+        }
     }
 
     private void observeData() {
@@ -188,10 +216,23 @@ public class MainFragment extends Fragment {
         });
     }
 
+//    private void setupCalendar() {
+//        calendarRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+//        List<DateModel> dates = generateDates();
+//        calendarAdapter = new CalendarAdapter(dates, dateModel -> updateSelectedDate(dateModel.calendar));
+//        calendarRecyclerView.setAdapter(calendarAdapter);
+//        calendarRecyclerView.post(() -> scrollToDate(Calendar.getInstance()));
+//    }
+
     private void setupCalendar() {
         calendarRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
-        List<DateModel> dates = generateDates();
-        calendarAdapter = new CalendarAdapter(dates, dateModel -> updateSelectedDate(dateModel.calendar));
+
+        // Передаємо в адаптер NULL замість списку, бо адаптер тепер сам рахуватиме дати за позицією індексу
+        calendarAdapter = new CalendarAdapter(null, dateModel -> updateSelectedDate(dateModel.calendar));
+
+        // Передаємо адаптеру загальну кількість елементів
+        calendarAdapter.setCustomItemCount(CALENDAR_SIZE);
+
         calendarRecyclerView.setAdapter(calendarAdapter);
         calendarRecyclerView.post(() -> scrollToDate(Calendar.getInstance()));
     }
@@ -203,6 +244,31 @@ public class MainFragment extends Fragment {
         medsViewModel.setDate(selectedDate.getTimeInMillis());
     }
 
+//    private void scrollToDate(Calendar targetDate) {
+//        if (calendarAdapter == null) return;
+//        Calendar today = Calendar.getInstance();
+//        resetTime(today);
+//        Calendar target = (Calendar) targetDate.clone();
+//        resetTime(target);
+//
+//        long diffInDays = (target.getTimeInMillis() - today.getTimeInMillis()) / (24 * 60 * 60 * 1000);
+//        int targetPosition = CENTER_INDEX + (int) diffInDays;
+//
+//        List<DateModel> dates = calendarAdapter.getDateList();
+//        if (targetPosition >= 0 && targetPosition < dates.size()) {
+//            for (DateModel d : dates) d.isSelected = false;
+//            dates.get(targetPosition).isSelected = true;
+//            selectedDate = (Calendar) target.clone();
+//            calendarAdapter.notifyDataSetChanged();
+//            calendarRecyclerView.post(() -> {
+//                LinearLayoutManager lm = (LinearLayoutManager) calendarRecyclerView.getLayoutManager();
+//                if (lm != null) lm.scrollToPositionWithOffset(targetPosition, 300);
+//            });
+//            updateSelectedDate(targetDate);
+//        }
+//    }
+
+
     private void scrollToDate(Calendar targetDate) {
         if (calendarAdapter == null) return;
         Calendar today = Calendar.getInstance();
@@ -210,19 +276,25 @@ public class MainFragment extends Fragment {
         Calendar target = (Calendar) targetDate.clone();
         resetTime(target);
 
+        // Рахуємо різницю в днях
         long diffInDays = (target.getTimeInMillis() - today.getTimeInMillis()) / (24 * 60 * 60 * 1000);
         int targetPosition = CENTER_INDEX + (int) diffInDays;
 
-        List<DateModel> dates = calendarAdapter.getDateList();
-        if (targetPosition >= 0 && targetPosition < dates.size()) {
-            for (DateModel d : dates) d.isSelected = false;
-            dates.get(targetPosition).isSelected = true;
+        // Перевіряємо, чи позиція в межах нашого "нескінченного" розміру
+        if (targetPosition >= 0 && targetPosition < CALENDAR_SIZE) {
             selectedDate = (Calendar) target.clone();
-            calendarAdapter.notifyDataSetChanged();
+
+            calendarAdapter.setSelectedPosition(targetPosition);
+
+            // Просто кажемо адаптеру прокрутитися до цієї позиції
             calendarRecyclerView.post(() -> {
                 LinearLayoutManager lm = (LinearLayoutManager) calendarRecyclerView.getLayoutManager();
-                if (lm != null) lm.scrollToPositionWithOffset(targetPosition, 300);
+                if (lm != null) {
+                    lm.scrollToPositionWithOffset(targetPosition, 300);
+                }
             });
+
+            // Оновлюємо заголовок, кнопку "Сьогодні" та завантажуємо ліки з ViewModel
             updateSelectedDate(targetDate);
         }
     }
@@ -241,16 +313,16 @@ public class MainFragment extends Fragment {
         }
     }
 
-    private List<DateModel> generateDates() {
-        List<DateModel> dates = new ArrayList<>();
-        Calendar refDate = Calendar.getInstance();
-        for (int i = 0; i < CALENDAR_SIZE; i++) {
-            Calendar current = (Calendar) refDate.clone();
-            current.add(Calendar.DAY_OF_YEAR, i - CENTER_INDEX);
-            dates.add(new DateModel(current, isSameDay(current, refDate)));
-        }
-        return dates;
-    }
+//    private List<DateModel> generateDates() {
+//        List<DateModel> dates = new ArrayList<>();
+//        Calendar refDate = Calendar.getInstance();
+//        for (int i = 0; i < CALENDAR_SIZE; i++) {
+//            Calendar current = (Calendar) refDate.clone();
+//            current.add(Calendar.DAY_OF_YEAR, i - CENTER_INDEX);
+//            dates.add(new DateModel(current, isSameDay(current, refDate)));
+//        }
+//        return dates;
+//    }
 
     private void showDatePicker() {
         new DatePickerDialog(requireContext(), (view, year, month, day) -> {
