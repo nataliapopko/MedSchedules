@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:padding="8dp"
     android:gravity="center_vertical"
-    android:background="#F5F5F5"
+    android:background="?attr/colorSurface"
     android:layout_marginBottom="4dp">
 
-    <!-- Час (напр. 08:00) -->
     <LinearLayout
         android:id="@+id/layoutTimePicker"
         android:layout_width="0dp"
@@ -26,21 +26,24 @@
             android:layout_height="wrap_content"
             android:text="08:00"
             android:textSize="18sp"
-            android:textColor="@android:color/black" />
+            android:textColor="?attr/colorOnSurface" />
 
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:layout_marginStart="8dp"
             android:src="@drawable/ic_arrow_down"
-            android:alpha="0.6" /> </LinearLayout>
+            android:alpha="0.6"
+            app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
 
-    <!-- Доза (напр. 1 табл) -->
     <EditText
         android:id="@+id/etDosageValue"
         android:layout_width="60dp"
         android:layout_height="wrap_content"
         android:hint="1"
+        android:textColor="?attr/colorOnSurface"
+        android:textColorHint="?android:attr/textColorHint"
         android:inputType="numberDecimal"
         android:textAlignment="center" />
 
@@ -49,15 +52,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="табл."
+        android:textColor="?attr/colorOnSurface"
         android:layout_marginStart="4dp" />
 
-    <!-- Кнопка видалити (іконка смітника) -->
     <ImageButton
         android:id="@+id/btnRemoveTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:src="@android:drawable/ic_menu_delete"
         android:background="?android:selectableItemBackground"
-        android:layout_marginStart="8dp" />
+        android:layout_marginStart="8dp"
+        app:tint="?attr/colorOnSurface" />
 
 </LinearLayout>

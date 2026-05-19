@@ -1,9 +1,19 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MedSchedules" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-    </style>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MedSchedules" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Основні кольори бренду -->
+        <item name="colorPrimary">@color/light_orange</item>
+        <item name="colorPrimaryVariant">@color/dark_orange</item>
 
-    <style name="Theme.MedSchedules" parent="Base.Theme.MedSchedules" />
+        <!-- Фони та тексти для світлої теми -->
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="android:windowBackground">@color/background_light</item>
+        <item name="colorSurface">@color/surface_light</item>
+        <item name="colorOnSurface">@color/black</item>
+
+        <!-- Статус-бар (Помаранчевий з білими іконками) -->
+        <item name="android:statusBarColor">@color/light_orange</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -46,6 +47,47 @@ public class CoursesFragment extends Fragment {
 
         initRecyclerView();
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // Знаходимо контейнери для налаштування відступів
+        LinearLayout headerContainer = view.findViewById(R.id.headerContainer);
+        LinearLayout coursesInnerContainer = view.findViewById(R.id.coursesInnerContainer);
+
+        if (headerContainer != null && coursesInnerContainer != null) {
+            // Запам'ятовуємо базові падінги, які прописані в XML
+            final int baseHeaderTop = headerContainer.getPaddingTop();
+            final int baseContainerBottom = coursesInnerContainer.getPaddingBottom();
+
+            // Налаштовуємо комплексний слухач інсетів
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+                androidx.core.graphics.Insets systemBars = windowInsets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                );
+
+                // 1. Шапка плавно відступає зверху на висоту системного статус-бару
+                headerContainer.setPadding(
+                        headerContainer.getPaddingLeft(),
+                        baseHeaderTop + systemBars.top,
+                        headerContainer.getPaddingRight(),
+                        headerContainer.getPaddingBottom()
+                );
+
+                // 2. Внутрішній контейнер списку отримує відступ знизу,
+                // щоб остання картка піднімалася над BottomNavigationView
+                coursesInnerContainer.setPadding(
+                        coursesInnerContainer.getPaddingLeft(),
+                        coursesInnerContainer.getPaddingTop(),
+                        coursesInnerContainer.getPaddingRight(),
+                        baseContainerBottom + systemBars.bottom + 80 // 80dp — запас під висоту нижнього меню
+                );
+
+                return windowInsets;
+            });
+        }
     }
 
     @Override

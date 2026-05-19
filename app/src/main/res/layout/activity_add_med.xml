@@ -1,61 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="?android:windowBackground">
 
     <LinearLayout
+        android:id="@+id/layoutToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:background="?attr/colorPrimary"
+        android:padding="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Помаранчева шапка -->
+        <TextView
+            android:id="@+id/tvToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Нове нагадування"
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnDeleteMed"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_delete"
+            android:contentDescription="Видалити"
+            android:visibility="gone"
+            app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintWidth_max="550dp"
+        app:layout_constraintTop_toBottomOf="@id/layoutToolbar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
         <LinearLayout
+            android:id="@+id/addMedContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#F1FF5722"
-            android:padding="12dp"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:padding="16dp">
+
             <TextView
-                android:id="@+id/tvToolbarTitle"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Нове нагадування"
-                android:textColor="@android:color/white"
+                android:textColor="?attr/colorOnSurface"
+                android:text="Назва ліків"
                 android:textStyle="bold" />
-
-            <ImageButton
-                android:id="@+id/btnDeleteMed"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:src="@android:drawable/ic_menu_delete"
-                android:contentDescription="Видалити"
-                android:visibility="gone"
-                app:tint="@android:color/white" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:orientation="vertical">
-
-            <!-- Назва ліків -->
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Назва ліків" android:textStyle="bold" />
             <EditText
                 android:id="@+id/etMedName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Назва ліків"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?android:attr/textColorHint"
                 android:background="@drawable/edittext_border"
                 android:padding="10dp"
                 android:layout_marginTop="4dp" />
 
-            <!-- Одиниці вимірювання (Випадаючий список) -->
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Оберіть одиниці вимірювання" android:layout_marginTop="16dp" android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
+                android:text="Оберіть одиниці вимірювання"
+                android:layout_marginTop="16dp"
+                android:textStyle="bold" />
             <Spinner
                 android:id="@+id/spinnerUnits"
                 android:layout_width="match_parent"
@@ -63,10 +88,10 @@
                 android:layout_marginTop="4dp"
                 android:background="@drawable/edittext_border" />
 
-            <!-- Як часто ви вживаєте ліки? -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
                 android:text="Як часто ви вживаєте ліки?"
                 android:layout_marginTop="16dp"
                 android:textStyle="bold" />
@@ -85,6 +110,7 @@
                     android:layout_weight="1"
                     android:button="@android:color/transparent"
                     android:background="@drawable/toggle_button_selector"
+                    android:textColor="?attr/colorOnSurface"
                     android:text="Щодня"
                     android:textAlignment="center"
                     android:padding="8dp"
@@ -97,6 +123,7 @@
                     android:layout_weight="1.3"
                     android:button="@android:color/transparent"
                     android:background="@drawable/toggle_button_selector"
+                    android:textColor="?attr/colorOnSurface"
                     android:text="Певні дні тижня"
                     android:textAlignment="center"
                     android:padding="8dp"
@@ -109,12 +136,12 @@
                     android:layout_weight="1"
                     android:button="@android:color/transparent"
                     android:background="@drawable/toggle_button_selector"
+                    android:textColor="?attr/colorOnSurface"
                     android:text="Циклічно"
                     android:textAlignment="center"
                     android:padding="8dp" />
             </RadioGroup>
 
-            <!-- Контейнер для вибору днів тижня (ховаємо за замовчуванням) -->
             <LinearLayout
                 android:id="@+id/layoutSpecificDays"
                 android:layout_width="match_parent"
@@ -123,17 +150,15 @@
                 android:layout_marginTop="12dp"
                 android:visibility="gone"
                 android:gravity="center">
-                <!-- Тут можна додати 7 кнопок/чекбоксів для днів S M T W T F S -->
-                <CheckBox android:id="@+id/cbMon" android:layout_width="40dp" android:layout_height="40dp" android:text="Пн" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
-                <CheckBox android:id="@+id/cbTue" android:layout_width="40dp" android:layout_height="40dp" android:text="Вт" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
-                <CheckBox android:id="@+id/cbWed" android:layout_width="40dp" android:layout_height="40dp" android:text="Ср" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
-                <CheckBox android:id="@+id/cbThu" android:layout_width="40dp" android:layout_height="40dp" android:text="Чт" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
-                <CheckBox android:id="@+id/cbFri" android:layout_width="40dp" android:layout_height="40dp" android:text="Пт" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
-                <CheckBox android:id="@+id/cbSat" android:layout_width="40dp" android:layout_height="40dp" android:text="Сб" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
-                <CheckBox android:id="@+id/cbSun" android:layout_width="40dp" android:layout_height="40dp" android:text="Нд" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbMon" android:layout_width="40dp" android:layout_height="40dp" android:text="Пн" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbTue" android:layout_width="40dp" android:layout_height="40dp" android:text="Вт" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbWed" android:layout_width="40dp" android:layout_height="40dp" android:text="Ср" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbThu" android:layout_width="40dp" android:layout_height="40dp" android:text="Чт" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbFri" android:layout_width="40dp" android:layout_height="40dp" android:text="Пт" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbSat" android:layout_width="40dp" android:layout_height="40dp" android:text="Сб" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
+                <CheckBox android:id="@+id/cbSun" android:layout_width="40dp" android:layout_height="40dp" android:text="Нд" android:textColor="?attr/colorOnSurface" android:button="@null" android:background="@drawable/day_selector" android:gravity="center" android:layout_margin="2dp"/>
             </LinearLayout>
 
-            <!-- Контейнер для циклічного прийому -->
             <LinearLayout
                 android:id="@+id/layoutCyclic"
                 android:layout_width="match_parent"
@@ -150,7 +175,7 @@
                     android:layout_height="wrap_content"
                     android:text="Наприклад 2 дні прийому 7 днів перерви"
                     android:textSize="12sp"
-                    android:textColor="#757575"/>
+                    android:textColor="?android:attr/textColorSecondary"/>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -162,36 +187,43 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
                         android:text="Цикл"
                         android:textStyle="bold" />
 
-                    <!-- ОСЬ ТУТ ДОДАНО ID: tvCycleValue -->
                     <TextView
                         android:id="@+id/tvCycleValue"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="2 прийом 7 перерва"
+                        android:textColor="?attr/colorOnSurface"
                         android:textAlignment="viewEnd"
                         android:paddingEnd="8dp" />
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_arrow_down" />
+                        android:src="@drawable/ic_arrow_down"
+                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#E0E0E0"
+                android:background="?android:attr/dividerVertical"
                 android:layout_marginVertical="12dp" />
 
-            <!-- Час нагадування -->
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Час нагадування" android:layout_marginTop="16dp" android:textSize="18sp" android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Час нагадування"
+                android:textColor="?attr/colorOnSurface"
+                android:layout_marginTop="16dp"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
-            <!-- Контейнер для списку годин з можливістю прокрутки -->
             <LinearLayout
                 android:id="@+id/rvScheduleList"
                 android:layout_width="match_parent"
@@ -202,46 +234,42 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#E0E0E0"
+                android:background="?android:attr/dividerVertical"
                 android:layout_marginVertical="12dp" />
 
-            <!-- Тривалість курсу -->
             <TextView
                 android:id="@+id/btnAddTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="8dp"
                 android:text="+ Додати час"
-                android:textColor="#FF5722"
+                android:textColor="?attr/colorPrimary"
                 android:textStyle="bold" />
 
-            <!-- Заголовок розділу -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Тривалість курсу"
                 android:textSize="18sp"
                 android:layout_marginTop="16dp"
-                android:textColor="#0B0B0B"
+                android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
 
-            <!-- Дата початку (завжди видима) -->
             <TextView
                 android:id="@+id/tvStartDateLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Дата початку: 24.05.2026"
+                android:textColor="?attr/colorOnSurface"
                 android:padding="8dp"
                 android:background="?android:attr/selectableItemBackground" />
 
-            <!-- РОЗДІЛЮВАЧ (Лінія, про яку ти просила) -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#D3D3D3"
+                android:background="?android:attr/dividerVertical"
                 android:layout_marginVertical="8dp" />
 
-            <!-- ВАРІАНТ 1: Вибір дати кінця -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -252,6 +280,7 @@
                     android:id="@+id/cbEndDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="?attr/colorOnSurface"
                     android:text="Дата кінця:" />
 
                 <TextView
@@ -259,20 +288,20 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="24.05.2026"
+                    android:textColor="?attr/colorOnSurface"
                     android:padding="8dp"
                     android:visibility="invisible"
                     android:background="?android:attr/selectableItemBackground" />
             </LinearLayout>
 
-            <!-- ВАРІАНТ 2: Постійно -->
             <CheckBox
                 android:id="@+id/cbIsPermanent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
                 android:text="Без дати закінчення (Постійно)"
                 android:padding="8dp" />
 
-            <!-- ВАРІАНТ 3: Кількість днів -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -283,6 +312,7 @@
                     android:id="@+id/cbDaysCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="?attr/colorOnSurface"
                     android:text="К-сть днів:" />
 
                 <LinearLayout
@@ -300,27 +330,50 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Опис[cite: 1] -->
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Опис" android:layout_marginTop="16dp" android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
+                android:text="Опис"
+                android:layout_marginTop="16dp"
+                android:textStyle="bold" />
             <EditText
                 android:id="@+id/etDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Опишіть особливості..."
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?android:attr/textColorHint"
                 android:background="@drawable/edittext_border"
                 android:padding="12dp"
                 android:gravity="top"
                 android:minLines="3" />
 
-            <!-- Кнопки внизу[cite: 1] -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp">
-                <Button android:id="@+id/btnCancel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Скасувати" android:backgroundTint="#E0E0E0" android:textColor="@android:color/black" />
-                <Button android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Зберегти" android:backgroundTint="#424242" android:layout_marginStart="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:paddingBottom="16dp">
+                <Button
+                    android:id="@+id/btnCancel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Скасувати"
+                    android:backgroundTint="?attr/colorSurface"
+                    android:textColor="?attr/colorOnSurface" />
+                <Button
+                    android:id="@+id/btnSave"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Зберегти"
+                    android:backgroundTint="?attr/colorPrimaryVariant"
+                    android:textColor="?android:attr/colorBackground"
+                    android:layout_marginStart="8dp" />
             </LinearLayout>
 
         </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-
-
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -57,26 +57,96 @@ public class AddMedActivity extends AppCompatActivity {
     private Meds currentMed;
     private List<String> oldTimes = new ArrayList<>();
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_med);
 
+        // 1. РАДИКАЛЬНЕ РІШЕННЯ ДЛЯ XIAOMI ТА КЕРУВАННЯ СТАТУС-БАРОМ
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+            getWindow().setStatusBarColor(android.graphics.Color.parseColor("#F1FF5722"));
+        }
+
+        // Дозволяємо вікну заходити під системні панелі
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        androidx.core.view.WindowInsetsControllerCompat insetsController =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(false); // Білі іконки годинника/батареї
+        }
+
+        // 2. ІНІЦІАЛІЗАЦІЯ СЕРВІСІВ
         MedsRepository repository = new MedsRepository(this);
         medsService = new MedsServiceImpl(repository);
 
         currentMedId = getIntent().getIntExtra("extra_med_id", -1);
 
-
         if (currentMedId != -1) {
             setupEditMode();
         }
 
+        // 3. ІНІЦІАЛІЗАЦІЯ В'ЮШОК ТА ЛОГІКИ
         initViews();
         setupUnitsSpinner();
         setupNumberPicker();
         setupClickListeners();
         setupFrequencyLogic();
+
+        // 4. ОПТИМАЛЬНИЙ СЛУХАЧ ВІДСТУПІВ (ЯК У МЕЙНІ)
+        // Звертаємося до кореневого лайауту цієї активіті
+        View activityRoot = findViewById(R.id.fragment_main_root);
+        LinearLayout layoutToolbar = findViewById(R.id.layoutToolbar);
+        LinearLayout addMedContainer = findViewById(R.id.addMedContainer);
+
+        if (activityRoot != null && layoutToolbar != null && addMedContainer != null) {
+
+            // Зберігаємо оригінальні XML падінги для внутрішнього контенту
+            final int baseToolbarTop = layoutToolbar.getPaddingTop();
+            final int baseToolbarLeft = layoutToolbar.getPaddingLeft();
+            final int baseToolbarRight = layoutToolbar.getPaddingRight();
+            final int baseToolbarBottom = layoutToolbar.getPaddingBottom();
+
+            final int baseContainerBottom = addMedContainer.getPaddingBottom();
+
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(activityRoot, (v, windowInsets) -> {
+                androidx.core.graphics.Insets systemBars = windowInsets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                );
+
+                // Захищаємо ВСЕ вікно від налізання кнопок Samsung збоку (в ландшафтному режимі)
+                // Зверху і знизу ставимо 0, бо ними ми керуємо окремо для шапки та скролу
+                v.setPadding(systemBars.left, 0, systemBars.right, 0);
+
+                // Керуємо безпечним відступом для тексту шапки під статус-бар (Xiaomi фетч-бек)
+                int statusBarHeight = systemBars.top > 0 ? systemBars.top : dpToPx(24);
+                layoutToolbar.setPadding(
+                        baseToolbarLeft,
+                        baseToolbarTop + statusBarHeight,
+                        baseToolbarRight,
+                        baseToolbarBottom
+                );
+
+                // Захищаємо нижній контент форми від налізання нижніх кнопок навігації
+                addMedContainer.setPadding(
+                        addMedContainer.getPaddingLeft(),
+                        addMedContainer.getPaddingTop(),
+                        addMedContainer.getPaddingRight(),
+                        baseContainerBottom + systemBars.bottom + dpToPx(16) // додаємо безпечні 16dp
+                );
+
+                return windowInsets;
+            });
+        }
+    }
+
+    // Допоміжний метод внизу класу (перед останньою дужкою })
+    private int dpToPx(int dp) {
+        float density = getResources().getDisplayMetrics().density;
+        return Math.round((float) dp * density);
     }
 
     private void initViews() {

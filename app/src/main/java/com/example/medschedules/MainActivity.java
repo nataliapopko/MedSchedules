@@ -54,12 +54,21 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation);
-        //NotificationHelper.checkAllPermissions(this);
+        NotificationHelper.checkAllPermissions(this);
 
-        ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (v, windowInsets) -> {
+        // Звертаємося до кореневого контейнера всієї активіті
+        View mainRoot = findViewById(R.id.main_activity_root);
+
+        ViewCompat.setOnApplyWindowInsetsListener(mainRoot, (v, windowInsets) -> {
             Insets systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            // Встановлюємо падінг знизу рівним висоті системної панелі навігації (кнопок чи жестів)
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), systemBars.bottom);
+
+            // 1. Захищаємо екран від налізання кнопок Samsung збоку (зліва/справа).
+            // Зверху ставимо 0, щоб помаранчева шапка фрагмента красиво заходила під годинник без білих смуг!
+            v.setPadding(systemBars.left, 0, systemBars.right, 0);
+
+            // 2. Для нижньої навігації залишаємо твій оригінальний відступ знизу
+            bottomNav.setPadding(bottomNav.getPaddingLeft(), bottomNav.getPaddingTop(), bottomNav.getPaddingRight(), systemBars.bottom);
+
             return windowInsets;
         });
 

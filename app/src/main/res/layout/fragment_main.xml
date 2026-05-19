@@ -5,13 +5,13 @@
     android:id="@+id/fragment_main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA">
+    android:background="?android:attr/windowBackground">
 
     <LinearLayout
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFAB91"
+        android:background="?attr/colorPrimary"
         android:orientation="vertical"
         android:padding="8dp"
         app:layout_constraintTop_toTopOf="parent">
@@ -20,6 +20,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="8dp">
+
             <TextView
                 android:id="@+id/tvCurrentMonth"
                 android:layout_width="wrap_content"
@@ -27,14 +28,16 @@
                 android:text="May 2026"
                 android:textSize="24sp"
                 android:textStyle="bold"
-                android:textColor="@android:color/black" />
+                android:textColor="?attr/colorOnPrimary" />
+
             <ImageView
                 android:id="@+id/ivCalendarBtn"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:layout_alignParentEnd="true"
                 android:src="@drawable/calendar_picker"
-                android:background="?attr/selectableItemBackgroundBorderless" />
+                android:tint="?attr/colorOnPrimary"
+                android:background="?android:attr/selectableItemBackground" />
         </RelativeLayout>
     </LinearLayout>
 
@@ -45,9 +48,12 @@
         app:layout_constraintTop_toBottomOf="@id/headerContainer" />
 
     <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
         android:fillViewport="true"
+        app:layout_constraintWidth_max="550dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/calendarRecyclerView"
         app:layout_constraintBottom_toBottomOf="parent">
 
@@ -56,15 +62,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:animateLayoutChanges="true"
-            android:paddingBottom="80dp"> <TextView
-            android:id="@+id/tvGoToToday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="Повернутися на Сьогодні"
-            android:visibility="gone"
-            android:padding="12dp"
-            android:textColor="@color/ic_launcher_background"/>
+            android:paddingBottom="80dp">
+
+            <TextView
+                android:id="@+id/tvGoToToday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Повернутися на Сьогодні"
+                android:visibility="gone"
+                android:padding="12dp"
+                android:textColor="?attr/colorPrimary"/>
 
             <LinearLayout
                 android:id="@+id/layoutEmptyState"
@@ -80,13 +88,13 @@
                     android:text="На цей день ліків не заплановано.\nДодайте ліки"
                     android:textAlignment="center"
                     android:textSize="16sp"
-                    android:textColor="#9E9E9E" />
+                    android:textColor="?android:attr/textColorSecondary" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="↓"
                     android:textSize="32sp"
-                    android:textColor="#FF5722"
+                    android:textColor="?attr/colorPrimary"
                     android:layout_marginTop="10dp" />
             </LinearLayout>
 
@@ -97,11 +105,12 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="40dp"
-                android:visibility="visible"> <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@drawable/check"
-                app:tint="#4CAF50" />
+                android:visibility="visible">
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:src="@drawable/check"
+                    android:tint="#4CAF50" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -124,19 +133,20 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
-                android:background="?attr/selectableItemBackground">
+                android:background="?android:attr/selectableItemBackground">
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Завершені прийоми"
-                    android:textColor="#757575"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:textStyle="bold" />
                 <ImageView
                     android:id="@+id/ivExpandCompleted"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:src="@drawable/ic_arrow_down" />
+                    android:src="@drawable/ic_arrow_down"
+                    android:tint="?android:attr/textColorSecondary" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
@@ -153,11 +163,12 @@
         android:id="@+id/fabAddMed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:backgroundTint="#FF5722"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        app:backgroundTint="@color/bright_orange"
+        app:tint="?android:attr/textColorPrimaryInverse"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         android:src="@android:drawable/ic_input_add"
         android:contentDescription="Додати ліки" />
 

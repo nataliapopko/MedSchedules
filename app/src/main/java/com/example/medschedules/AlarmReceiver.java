@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
@@ -47,7 +48,14 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         // 3. Побудова сповіщення
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "med_channel")
-                .setSmallIcon(R.mipmap.ic_launcher)
+                // ТИМЧАСОВО: системна іконка інформації (вона прозора і відрендериться коректно)
+                // Згодом заміни на свій вектор: R.drawable.ic_notification_pill
+                .setSmallIcon(R.drawable.ic_notif)
+
+                // Фарбуємо назву додатка та іконку (тимчасово в колір Holo Orange, під твою тему)
+                // Коли додаси свій колір, пиши: ContextCompat.getColor(context, R.color.dark_orange)
+                .setColor(ContextCompat.getColor(context, R.color.bright_orange))
+
                 .setContentTitle(medName)
                 .setContentText("Час прийому: " + scheduledTime)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -246,3 +246,4 @@ public class MedsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 }
+
